@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-11-26T10:20:26.317347+00:00",
+  "sklearn_version": "1.8.0",
+  "evaluation": {
+    "dataset": "textes.csv",
+    "train_size": 18,
+    "test_size": 6,
+    "accuracy": 0.6667,
+    "confusion_matrix": [
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        2
+      ]
+    ],
+    "labels_order": [
+      "negatif",
+      "neutre",
+      "positif"
+    ],
+    "classification_report": {
+      "negatif": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1-score": 0.5,
+        "support": 2.0
+      },
+      "neutre": {
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1-score": 0.5,
+        "support": 2.0
+      },
+      "positif": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 2.0
+      },
+      "accuracy": 0.6666666666666666,
+      "macro avg": {
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.6666666666666666,
+        "support": 6.0
+      },
+      "weighted avg": {
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.6666666666666666,
+        "support": 6.0
+      }
+    }
+  },
+  "final_model": {
+    "rows": 42,
+    "sources": [
+      "textes.csv",
+      "images.csv",
+      "audios.csv"
+    ],
+    "features": 544,
+    "classes": [
+      "negatif",
+      "neutre",
+      "positif"
+    ],
+    "estimator": "LogisticRegression(C=12, class_weight=balanced)",
+    "vectorizer": "TfidfVectorizer(1,2 grams, sublinear_tf)"
+  }
+}

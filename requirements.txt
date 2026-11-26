@@ -1,0 +1,16 @@
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+pydantic==2.12.4
+scikit-learn==1.8.0
+pandas==2.2.3
+numpy==2.2.5
+joblib==1.5.3
+pillow==11.2.1
+pytesseract==0.3.13
+rapidocr-onnxruntime==1.2.3
+imageio-ffmpeg==0.8.1
+openai-whisper==20250625
+torch==2.9.1
+pytest==8.4.1
+httpx==0.28.1

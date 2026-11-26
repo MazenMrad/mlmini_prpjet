@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Voice, console de test du classifieur de sentiment</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231f6f5c'/%3E%3C/svg%3E">
+<style>
+  :root{--paper:#f6f3ec;--panel:#fffdf8;--ink:#17212e;--rule:#d7d1c3;--accent:#1f6f5c;--rust:#9a3b2f;--slate:#5b6673}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 20px 56px}
+  header{display:flex;justify-content:space-between;align-items:baseline;gap:24px;border-bottom:1px solid var(--rule);padding-bottom:16px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:600;margin:0}
+  .sub{margin:6px 0 0;color:var(--slate);font-size:14px}
+  a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+  main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px}
+  .panel{border:1px solid var(--rule);background:var(--panel);border-radius:4px;padding:20px}
+  .section-title{display:flex;align-items:center;gap:8px;font-family:Georgia,"Times New Roman",serif;font-size:18px;font-weight:600;margin:0 0 16px}
+  .marker{width:8px;height:8px;flex:none;background:var(--accent)}
+  nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);margin-bottom:18px;flex-wrap:wrap}
+  .tab{min-height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--slate);font:inherit;cursor:pointer}
+  .tab:hover{color:var(--ink);border-bottom-color:var(--rule)}
+  .tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+  .tab:focus-visible,a:focus-visible,button.send:focus-visible,.fileInput:focus-visible + .drop,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .field{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  textarea{display:block;width:100%;min-height:132px;padding:12px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink);font:inherit;resize:vertical}
+  textarea::placeholder{color:#6f7783}
+  .field-note{margin:10px 0 0;font-size:13px;color:var(--slate)}
+  .fileInput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .drop{display:block;min-height:96px;padding:18px;border:1px dashed var(--rule);border-radius:4px;background:#fff;color:var(--slate);cursor:pointer}
+  .drop:hover{border-color:var(--accent);color:var(--ink)}
+  .drop.drag{border-color:var(--accent);background:#eef7f3}
+  .fileName{margin-top:8px;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--accent)}
+  button.send{display:block;width:100%;min-height:48px;margin-top:18px;padding:10px 14px;border:1px solid var(--accent);border-radius:4px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  button.send:hover{background:#185c4d}
+  button.send:active{transform:translateY(1px)}
+  button.send:disabled{opacity:.6;cursor:not-allowed}
+  .error{margin-top:14px;padding:12px;border:1px solid var(--rust);border-radius:4px;color:var(--rust);background:#fdf2f0;font-size:14px}
+  .empty{margin:0;padding:24px 0;color:var(--slate);font-size:14px}
+  .badge{display:inline-block;padding:5px 10px;border:1px solid currentColor;border-radius:3px;font-weight:600;text-transform:capitalize}
+  .positif{color:var(--accent)}
+  .negatif{color:var(--rust)}
+  .neutre{color:var(--slate)}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:18px 0 10px;font-size:14px}
+  dt{color:var(--slate)}
+  dd{margin:0;font-family:ui-monospace,Consolas,monospace}
+  .meter{height:6px;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+  .meter > div{height:100%;width:0;background:var(--accent)}
+  .extract{margin-top:18px;border-top:1px solid var(--rule);padding-top:14px}
+  .extract p{margin:0;color:var(--slate);font-size:13px;white-space:pre-wrap;max-height:170px;overflow:auto}
+  footer{margin-top:24px;border-top:1px solid var(--rule);padding-top:14px;color:var(--slate);font-size:12px}
+  @media (max-width:760px){
+    header{flex-direction:column;align-items:flex-start;gap:8px}
+    main{grid-template-columns:1fr;gap:20px}
+    .wrap{padding:24px 16px 40px}
+    nav.tabs{gap:0}
+    .tab{flex:1 1 auto;padding:0 8px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Customer Voice</h1>
+      <p class="sub">Texte, image ou audio, un seul classifieur de sentiment et une réponse JSON commune.</p>
+    </div>
+    <a href="/docs" target="_blank" rel="noopener">Documentation Swagger</a>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="input-title">
+      <h2 class="section-title" id="input-title"><span class="marker" aria-hidden="true"></span>Nouvel avis</h2>
+
+      <nav class="tabs" role="tablist" aria-label="Mode d'entrée">
+        <button class="tab" id="tab-text" role="tab" type="button" aria-selected="true" aria-controls="panel-text" data-target="text">Texte</button>
+        <button class="tab" id="tab-image" role="tab" type="button" aria-selected="false" aria-controls="panel-image" data-target="image">Image</button>
+        <button class="tab" id="tab-audio" role="tab" type="button" aria-selected="false" aria-controls="panel-audio" data-target="audio">Audio</button>
+        <button class="tab" id="tab-auto" role="tab" type="button" aria-selected="false" aria-controls="panel-auto" data-target="auto">Auto</button>
+      </nav>
+
+      <div id="panel-text" role="tabpanel" aria-labelledby="tab-text">
+        <label class="field" for="textInput">Avis à classifier</label>
+        <textarea id="textInput" placeholder="Livraison rapide et produit parfait, je recommande !"></textarea>
+        <p class="field-note">Le texte est nettoyé puis vectorisé avant la prédiction.</p>
+      </div>
+
+      <div id="panel-image" role="tabpanel" aria-labelledby="tab-image" hidden>
+        <input class="fileInput" type="file" id="imageInput" accept="image/*">
+        <label class="drop" for="imageInput">Choisir ou déposer une capture d'écran (PNG, JPEG, WebP)
+          <span class="fileName" id="imageName"></span>
+        </label>
+        <p class="field-note">Le texte est extrait par OCR puis confié au classifieur.</p>
+      </div>
+
+      <div id="panel-audio" role="tabpanel" aria-labelledby="tab-audio" hidden>
+        <input class="fileInput" type="file" id="audioInput" accept="audio/*">
+        <label class="drop" for="audioInput">Choisir ou déposer un message vocal (WAV, MP3, OGG)
+          <span class="fileName" id="audioName"></span>
+        </label>
+        <p class="field-note">Le message est transcrit puis confié au classifieur.</p>
+      </div>
+
+      <div id="panel-auto" role="tabpanel" aria-labelledby="tab-auto" hidden>
+        <label class="field" for="autoText">Avis à classifier</label>
+        <textarea id="autoText" placeholder="Saisissez du texte ou choisissez un fichier."></textarea>
+        <input class="fileInput" type="file" id="autoInput" accept="image/*,audio/*">
+        <label class="drop" for="autoInput" style="margin-top:14px">Choisir ou déposer un fichier image ou audio
+          <span class="fileName" id="autoName"></span>
+        </label>
+        <p class="field-note">Le type du fichier est détecté automatiquement.</p>
+      </div>
+
+      <button class="send" id="send" type="button">Analyser l'avis</button>
+      <div class="error" id="error" role="alert" hidden></div>
+    </section>
+
+    <section class="panel" aria-labelledby="result-title">
+      <h2 class="section-title" id="result-title"><span class="marker" aria-hidden="true"></span>Résultat</h2>
+      <p class="empty" id="empty">En attente d'un avis. Saisissez du texte ou importez un fichier, puis lancez l'analyse.</p>
+
+      <div id="result" hidden>
+        <span class="badge" id="badge">En attente</span>
+        <dl>
+          <dt>Confiance</dt><dd id="score">0 %</dd>
+          <dt>Source</dt><dd id="source"></dd>
+        </dl>
+        <div class="meter" id="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Confiance de la prédiction">
+          <div id="barFill"></div>
+        </div>
+        <div class="extract">
+          <h3 class="field">Texte extrait</h3>
+          <p id="extract"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>API FastAPI. TF-IDF et régression logistique. OCR pytesseract ou RapidOCR. ASR Whisper.</footer>
+</div>
+
+<script>
+let current = 'text';
+const selected = {image:null, audio:null, auto:null};
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+    document.querySelectorAll('[role="tabpanel"]').forEach(p => { p.hidden = true; });
+    document.getElementById('panel-' + tab.dataset.target).hidden = false;
+    current = tab.dataset.target;
+    resetResult();
+  });
+});
+
+function bindDrop(kind){
+  const drop = document.querySelector('label[for="' + kind + 'Input"]');
+  const input = document.getElementById(kind + 'Input');
+  const label = document.getElementById(kind + 'Name');
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('drag'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+  drop.addEventListener('drop', e => {
+    e.preventDefault();
+    drop.classList.remove('drag');
+    setFile(kind, e.dataTransfer.files[0]);
+  });
+  input.addEventListener('change', () => setFile(kind, input.files[0]));
+}
+function setFile(kind, file){
+  selected[kind] = file || null;
+  document.getElementById(kind + 'Name').textContent = file ? file.name + ' (' + Math.round(file.size/1024) + ' Ko)' : '';
+  resetResult();
+}
+['image','audio','auto'].forEach(bindDrop);
+
+function resetResult(){
+  document.getElementById('result').hidden = true;
+  document.getElementById('empty').hidden = false;
+  document.getElementById('error').hidden = true;
+}
+
+document.getElementById('send').addEventListener('click', async () => {
+  resetResult();
+  const button = document.getElementById('send');
+  button.disabled = true;
+  button.setAttribute('aria-busy', 'true');
+  button.textContent = 'Analyse en cours...';
+  try {
+    let url, options;
+    if (current === 'text' || (!selected.auto && current === 'auto')) {
+      const field = current === 'text' ? document.getElementById('textInput') : document.getElementById('autoText');
+      const value = field.value.trim();
+      if (!value) throw new Error('Veuillez saisir un texte.');
+      url = '/predict/text';
+      options = {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({texte:value})};
+    } else {
+      const file = selected[current];
+      if (!file) throw new Error('Veuillez choisir un fichier.');
+      url = current === 'auto' ? '/predict' : '/predict/' + current;
+      const form = new FormData();
+      form.append('file', file);
+      options = {method:'POST', body:form};
+    }
+    const response = await fetch(url, options);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || ('Erreur HTTP ' + response.status));
+    show(data);
+  } catch (e) {
+    const box = document.getElementById('error');
+    box.textContent = e.message;
+    box.hidden = false;
+  } finally {
+    button.disabled = false;
+    button.removeAttribute('aria-busy');
+    button.textContent = 'Analyser l\'avis';
+  }
+});
+
+function show(data){
+  const pct = Math.round(data.confiance * 100);
+  const badge = document.getElementById('badge');
+  badge.textContent = data.sentiment_predit;
+  badge.className = 'badge ' + data.sentiment_predit;
+  document.getElementById('score').textContent = pct + ' %';
+  document.getElementById('source').textContent = data.source;
+  document.getElementById('barFill').style.width = pct + '%';
+  document.getElementById('meter').setAttribute('aria-valuenow', String(pct));
+  document.getElementById('extract').textContent = data.texte_extrait;
+  document.getElementById('empty').hidden = true;
+  document.getElementById('result').hidden = false;
+}
+</script>
+</body>
+</html>
